@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import type { Service } from '@/config/services';
 import { SiteHeader } from './dashboard/SiteHeader';
 import { Hero } from './dashboard/Hero';
@@ -11,7 +11,7 @@ import { FloatingContact } from './dashboard/FloatingContact';
 import { OrderDialog } from './dashboard/OrderDialog';
 import { RateDeskDialog } from './dashboard/RateDeskDialog';
 
-export function ServerDashboard() {
+export function ServerDashboard({ reviews }: { reviews?: ReactNode }) {
   const [orderOpen, setOrderOpen] = useState(false);
   const [orderModule, setOrderModule] = useState<string | undefined>(undefined);
   const [rateDeskOpen, setRateDeskOpen] = useState(false);
@@ -36,6 +36,7 @@ export function ServerDashboard() {
         <Hero onGetStarted={() => openOrder()} onRateDesk={() => setRateDeskOpen(true)} />
         <StatsRow />
         <ServiceGrid onRequest={requestService} />
+        {reviews}
         <ScalingSection onJoin={() => openOrder()} />
       </main>
 

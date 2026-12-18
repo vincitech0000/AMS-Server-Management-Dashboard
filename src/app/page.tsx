@@ -1,5 +1,9 @@
 import { ServerDashboard } from '@/components/server-dashboard';
 import { JsonLd } from '@/components/json-ld';
+import { ReviewsSection } from '@/components/reviews/ReviewsSection';
+
+// Refresh published reviews every minute.
+export const revalidate = 60;
 
 export default function Home() {
   const organizationData = {
@@ -29,7 +33,7 @@ export default function Home() {
     <>
       <JsonLd data={organizationData} />
       <JsonLd data={websiteData} />
-      <ServerDashboard />
+      <ServerDashboard reviews={<ReviewsSection />} />
     </>
   );
 }
