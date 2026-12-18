@@ -33,7 +33,7 @@ export function SiteHeader({ onProvision, onRateDesk }: SiteHeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-[100] w-full border-b border-white/5 bg-background/80 backdrop-blur-3xl">
+    <header className="sticky top-0 z-[100] w-full border-b border-slate-800 bg-slate-950/95 backdrop-blur-md">
       <div className="container mx-auto flex h-20 items-center justify-between gap-4 px-4">
         <Link href="/" className="group flex items-center gap-3 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-white/5 bg-[#0a0f1d] shadow-2xl transition-transform group-hover:scale-105 md:h-14 md:w-14">
@@ -51,26 +51,26 @@ export function SiteHeader({ onProvision, onRateDesk }: SiteHeaderProps) {
         </Link>
 
         <nav className="hidden items-center gap-2 md:flex" aria-label="Primary">
-          <Button asChild variant="ghost" size="sm" className="rounded-full px-4 text-[10px] font-black uppercase tracking-widest hover:bg-white/10 hover:text-white">
+          <Button asChild variant="ghost" size="sm" className="rounded-full px-4 text-[10px] font-bold uppercase tracking-wide text-slate-200 hover:bg-slate-800 hover:text-white">
             <a href="#portfolio">Portfolio</a>
           </Button>
-          <Button variant="ghost" size="sm" onClick={onRateDesk} className="rounded-full px-4 text-[10px] font-black uppercase tracking-widest hover:bg-white/10 hover:text-white">
+          <Button variant="ghost" size="sm" onClick={onRateDesk} className="rounded-full px-4 text-[10px] font-bold uppercase tracking-wide text-slate-200 hover:bg-slate-800 hover:text-white">
             Rate Desk
           </Button>
-          <Button asChild variant="ghost" size="sm" className="rounded-full px-4 text-[10px] font-black uppercase tracking-widest hover:bg-white/10 hover:text-white">
+          <Button asChild variant="ghost" size="sm" className="rounded-full px-4 text-[10px] font-bold uppercase tracking-wide text-slate-200 hover:bg-slate-800 hover:text-white">
             <Link href="/server-status" className="flex items-center gap-2">
               <span className="h-2 w-2 animate-pulse rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]" aria-hidden="true" />
               NOC Monitor
             </Link>
           </Button>
-          <Button asChild variant="ghost" size="sm" className="rounded-full px-4 text-[10px] font-black uppercase tracking-widest hover:bg-white/10 hover:text-white">
+          <Button asChild variant="ghost" size="sm" className="rounded-full px-4 text-[10px] font-bold uppercase tracking-wide text-slate-200 hover:bg-slate-800 hover:text-white">
             <a href={CDR_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
               <Database className="h-4 w-4" aria-hidden="true" />
               Wholesale CDR
             </a>
           </Button>
           <Separator orientation="vertical" className="mx-2 h-8 bg-white/10" />
-          <Button onClick={onProvision} className="h-11 rounded-full px-6 text-xs font-black uppercase tracking-widest shadow-2xl shadow-primary/30 transition-transform hover:scale-105">
+          <Button onClick={onProvision} className="h-11 rounded-xl px-6 text-sm font-bold shadow-lg shadow-primary/25">
             <Zap className="mr-2 h-4 w-4" aria-hidden="true" />
             Provision
           </Button>

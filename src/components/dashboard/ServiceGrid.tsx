@@ -42,7 +42,7 @@ export function ServiceGrid({ onRequest }: ServiceGridProps) {
           <div className="rounded-2xl border border-primary/40 bg-primary/20 p-3 text-primary">
             <LayoutGrid className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h2 id="portfolio-heading" className="font-headline text-3xl font-black uppercase tracking-tighter text-white">
+          <h2 id="portfolio-heading" className="font-headline text-3xl font-bold tracking-tight text-white md:text-4xl">
             Enterprise Portfolio
           </h2>
         </div>
@@ -54,7 +54,7 @@ export function ServiceGrid({ onRequest }: ServiceGridProps) {
             placeholder="Search services or features"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="h-12 rounded-2xl border-slate-700 bg-slate-900/80 pl-11 pr-4 text-sm font-semibold text-white placeholder:text-slate-500 focus-visible:ring-primary"
+            className="h-12 rounded-xl border-slate-600 bg-slate-900 pl-11 pr-4 text-sm font-medium text-white placeholder:text-slate-400 focus-visible:ring-primary"
           />
         </div>
       </div>
@@ -68,10 +68,10 @@ export function ServiceGrid({ onRequest }: ServiceGridProps) {
               type="button"
               aria-pressed={active}
               onClick={() => setCategory(c)}
-              className={`rounded-full border px-4 py-2 text-[10px] font-black uppercase tracking-widest transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              className={`rounded-lg border px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 active
                   ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-slate-700 bg-slate-900/60 text-slate-400 hover:border-primary/50 hover:text-white'
+                  : 'border-slate-600 bg-slate-900 text-slate-300 hover:border-primary hover:text-white'
               }`}
             >
               {c}
@@ -80,12 +80,12 @@ export function ServiceGrid({ onRequest }: ServiceGridProps) {
         })}
       </div>
 
-      <p className="mb-6 text-xs font-bold uppercase tracking-widest text-slate-500" aria-live="polite">
+      <p className="mb-6 text-xs font-bold uppercase tracking-wider text-slate-400" aria-live="polite">
         Showing {visible.length} of {services.length} services
       </p>
 
       {visible.length > 0 ? (
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {visible.map((service) => (
             <ServiceCard key={service.name} service={service} onRequest={onRequest} />
           ))}

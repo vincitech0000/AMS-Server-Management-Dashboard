@@ -65,16 +65,15 @@ function CountUp({ value }: { value: string }) {
 
 export function StatsRow() {
   return (
-    <div className="container relative z-20 mx-auto -mt-24 mb-24 px-4">
-      <dl className="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
+    <div className="container relative z-20 mx-auto -mt-12 mb-24 px-4">
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-700 bg-slate-700 lg:grid-cols-4">
         {STATS.map(({ label, value, icon: Icon }) => (
-          <div key={label} className="stats-card group">
-            <Icon className="mb-4 h-5 w-5 text-primary transition-transform group-hover:scale-110" aria-hidden="true" />
-            <dt className="mb-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">{label}</dt>
-            <dd className="font-headline text-2xl font-black tracking-tighter text-white md:text-3xl">
+          <div key={label} className="group relative bg-slate-900 p-6 md:p-8">
+            <Icon className="mb-5 h-5 w-5 text-primary" aria-hidden="true" />
+            <dt className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">{label}</dt>
+            <dd className="font-headline text-3xl font-black tracking-tight text-white md:text-4xl">
               <CountUp value={value} />
             </dd>
-            <Icon className="absolute right-0 top-0 h-12 w-12 p-3 opacity-5 transition-opacity group-hover:opacity-10" aria-hidden="true" />
           </div>
         ))}
       </dl>

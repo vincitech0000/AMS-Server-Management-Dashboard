@@ -35,11 +35,11 @@ export function ServiceCard({ service, onRequest }: ServiceCardProps) {
   const isInternal = Boolean(service.href);
 
   return (
-    <Card className="group flex flex-col overflow-hidden rounded-[2rem] border-slate-800 glass-card card-hover">
+    <Card className="group flex flex-col overflow-hidden rounded-2xl border-slate-700 bg-slate-900 transition-colors hover:border-primary/70">
       <CardHeader className="p-8">
         <div className="mb-6 flex items-start justify-between">
           {logo ? (
-            <div className="relative h-14 w-14 overflow-hidden rounded-2xl bg-white/10 p-2.5 shadow-inner transition-transform duration-500 group-hover:scale-110">
+            <div className="relative h-14 w-14 overflow-hidden rounded-xl bg-white/10 p-2.5">
               <Image
                 src={logo.src}
                 alt={logo.alt}
@@ -49,41 +49,42 @@ export function ServiceCard({ service, onRequest }: ServiceCardProps) {
               />
             </div>
           ) : (
-            <div className="rounded-2xl bg-primary/20 p-4 text-primary transition-colors duration-500 group-hover:bg-primary group-hover:text-primary-foreground">
+            <div className="rounded-xl bg-primary/15 p-3.5 text-primary">
               <Icon className="h-6 w-6" aria-hidden="true" />
             </div>
           )}
-          <Badge variant="outline" className="border-primary/40 bg-primary/10 px-3 py-1 text-[9px] font-black uppercase tracking-[0.2em] text-primary">
+          <Badge variant="outline" className="border-slate-600 bg-slate-800 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-200">
             {service.category}
           </Badge>
         </div>
         <CardTitle className="font-headline text-2xl font-black tracking-tighter leading-none text-white transition-colors group-hover:text-primary">
           {service.name}
         </CardTitle>
-        <p className="mt-3 text-xs font-semibold leading-relaxed text-slate-400">{service.description}</p>
+        <p className="mt-3 text-sm leading-relaxed text-slate-300">{service.description}</p>
       </CardHeader>
 
       <CardContent className="flex-grow space-y-2.5 px-8 pb-8">
-        {service.features.map((feature) => (
-          <div key={feature} className="flex items-center text-[10px] font-bold text-slate-300">
-            <span className="mr-3 h-2 w-2 rounded-full border border-primary/30 bg-primary/40" aria-hidden="true" />
-            {feature}
-          </div>
-        ))}
+        <ul className="flex flex-wrap gap-2">
+          {service.features.map((feature) => (
+            <li key={feature} className="rounded-md bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200">
+              {feature}
+            </li>
+          ))}
+        </ul>
       </CardContent>
 
-      <CardFooter className="border-t border-white/5 bg-white/[0.02] px-8 py-6">
+      <CardFooter className="border-t border-slate-800 bg-slate-950/40 px-8 py-6">
         {isInternal ? (
-          <Button asChild variant="outline" className="h-12 w-full rounded-2xl border-primary/40 bg-transparent text-[10px] font-black uppercase tracking-widest text-white hover:bg-primary">
+          <Button asChild variant="outline" className="h-11 w-full rounded-xl border-primary bg-primary text-sm font-bold text-primary-foreground hover:bg-primary/90">
             <Link href={service.href!}>
-              Deploy Solution
+              Deploy solution
               <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
             </Link>
           </Button>
         ) : service.accessPoints?.length ? (
           <div className="flex w-full gap-3">
             {service.accessPoints.map((ap) => (
-              <Button key={ap.name} asChild variant="outline" className="h-12 flex-1 rounded-2xl border-white/10 bg-transparent text-[10px] font-black uppercase tracking-tighter text-slate-300 hover:bg-primary">
+              <Button key={ap.name} asChild variant="outline" className="h-11 flex-1 rounded-xl border-slate-600 bg-transparent text-xs font-bold uppercase tracking-wide text-white hover:bg-slate-800">
                 <a href={ap.url} target="_blank" rel="noopener noreferrer">{ap.name}</a>
               </Button>
             ))}
@@ -93,9 +94,9 @@ export function ServiceCard({ service, onRequest }: ServiceCardProps) {
             variant="outline"
             onClick={() => onRequest(service)}
             aria-label={`Request ${service.name}`}
-            className="h-12 w-full rounded-2xl border-primary/40 bg-transparent text-[10px] font-black uppercase tracking-widest text-white hover:bg-primary"
+            className="h-11 w-full rounded-xl border-primary bg-primary text-sm font-bold text-primary-foreground hover:bg-primary/90"
           >
-            {(serverTypes as readonly string[]).includes(service.name) ? 'Request Access' : 'Contact Sales'}
+            {(serverTypes as readonly string[]).includes(service.name) ? 'Request access' : 'Contact sales'}
             <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
           </Button>
         )}
