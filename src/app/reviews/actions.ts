@@ -3,26 +3,14 @@
 import { headers } from 'next/headers';
 import { z } from 'zod';
 import { createCaptchaChallenge, verifyCaptcha, type CaptchaChallenge } from '@/server/captcha';
-import { listApprovedReviews, saveReview, type StoredReview } from '@/server/review-store';
+import { listApprovedReviews, rateLimitHit, saveReview, type StoredReview } from '@/server/review-store';
 
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT = 5;
-const recentByIp = new Map<string, number[]>();
 
 function clientKey(h: Headers): string {
-  return (h.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown';
-}
-
-function overRateLimit(key: string): boolean {
-  const now = Date.now();
-  const hits = (recentByIp.get(key) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
-  if (hits.length >= RATE_LIMIT) {
-    recentByIp.set(key, hits);
-    return true;
-  }
-  hits.push(now);
-  recentByIp.set(key, hits);
-  return false;
+  const forwarded = (h.get('x-forwarded-for') ?? '').split(',')[0].trim();
+  return forwarded || h.get('x-real-ip') || 'unknown';
 }
 
 export async function getCaptchaChallenge(): Promise<CaptchaChallenge> {
@@ -52,7 +40,14 @@ export async function submitReview(formData: FormData): Promise<SubmitResult> {
   // Honeypot: real users never fill this hidden field.
   if (formData.get('website')) return { ok: true };
 
-  if (overRateLimit(clientKey(await headers()))) {
+  let allowed: boolean;
+  try {
+    allowed = await rateLimitHit(`submit:${clientKey(await headers())}`, RATE_LIMIT, RATE_WINDOW_MS);
+  } catch (error) {
+    console.error('Rate limit check failed:', error);
+    return { ok: false, errors: {}, message: 'Reviews are temporarily unavailable. Please try again later.' };
+  }
+  if (!allowed) {
     return { ok: false, errors: {}, message: 'Too many submissions. Please try again in a few minutes.' };
   }
 
@@ -77,7 +72,8 @@ export async function submitReview(formData: FormData): Promise<SubmitResult> {
   }
 
   const data = parsed.data;
-  if (!verifyCaptcha(data.captchaToken, data.captchaAnswer)) {
+  const human = await verifyCaptcha(data.captchaToken, data.captchaAnswer).catch(() => false);
+  if (!human) {
     return {
       ok: false,
       errors: { captchaAnswer: 'That code is incorrect or expired. Please try the new code.' },

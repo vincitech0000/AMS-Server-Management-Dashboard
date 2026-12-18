@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'crypto';
+import { consumeCaptchaNonce } from './review-store';
 
 /**
  * Server-verified captcha. The answer is never sent to the browser: the
@@ -21,13 +22,6 @@ function secret(): string {
 }
 // Random per process: development tokens are invalid after a restart.
 const DEV_SECRET = randomBytes(32).toString('hex');
-
-const usedNonces = new Map<string, number>();
-function markUsed(nonce: string, expiresAt: number) {
-  const now = Date.now();
-  for (const [key, exp] of usedNonces) if (exp < now) usedNonces.delete(key);
-  usedNonces.set(nonce, expiresAt);
-}
 
 const sha = (value: string) => createHash('sha256').update(value).digest('hex');
 const sign = (payload: string) => createHmac('sha256', secret()).update(payload).digest('base64url');
@@ -73,8 +67,11 @@ export function createCaptchaChallenge(): CaptchaChallenge {
   return { token, imageSrc, expiresAt };
 }
 
-/** Returns true only for a valid, unexpired, unused token with the right answer. */
-export function verifyCaptcha(token: string, answer: string): boolean {
+/**
+ * Returns true only for a valid, unexpired token whose answer is correct.
+ * Each token gets one attempt: it is consumed before the answer is checked.
+ */
+export async function verifyCaptcha(token: string, answer: string): Promise<boolean> {
   const [payload, mac] = token.split('.');
   if (!payload || !mac) return false;
 
@@ -89,11 +86,10 @@ export function verifyCaptcha(token: string, answer: string): boolean {
     return false;
   }
   if (typeof data.e !== 'number' || Date.now() > data.e) return false;
-  if (usedNonces.has(data.n)) return false;
+
+  const firstUse = await consumeCaptchaNonce(data.n, data.e);
+  if (!firstUse) return false;
 
   const normalized = answer.trim().toUpperCase();
-  if (sha(normalized + data.s) !== data.h) return false;
-
-  markUsed(data.n, data.e);
-  return true;
+  return sha(normalized + data.s) === data.h;
 }
