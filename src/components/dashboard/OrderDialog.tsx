@@ -7,7 +7,6 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useToast } from '@/hooks/use-toast';
 import { fusionPbxCapacities, serverTypes } from '@/config/rates';
 import { whatsappLink } from '@/config/site';
 import { captchaMatches, generateCaptcha } from '@/lib/captcha';
@@ -15,23 +14,30 @@ import { captchaMatches, generateCaptcha } from '@/lib/captcha';
 interface OrderDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Pre-selects a module when the dialog is opened from a service card. */
+  initialModule?: string;
 }
 
 type Step = 'form' | 'reserved';
 
-export function OrderDialog({ open, onOpenChange }: OrderDialogProps) {
-  const { toast } = useToast();
+export function OrderDialog({ open, onOpenChange, initialModule }: OrderDialogProps) {
   const [step, setStep] = useState<Step>('form');
   const [server, setServer] = useState('');
   const [capacity, setCapacity] = useState('');
   const [captchaText, setCaptchaText] = useState('');
   const [captchaInput, setCaptchaInput] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const [captchaError, setCaptchaError] = useState<string | null>(null);
 
-  // Fresh verification code every time the form is shown.
+  // Fresh verification code and preselected module each time the form opens.
   useEffect(() => {
-    if (open && step === 'form') setCaptchaText(generateCaptcha());
-  }, [open, step]);
+    if (!open || step !== 'form') return;
+    setCaptchaText(generateCaptcha());
+    if (initialModule && (serverTypes as readonly string[]).includes(initialModule)) {
+      setServer(initialModule);
+    }
+  }, [open, step, initialModule]);
 
   const reset = () => {
     setStep('form');
@@ -39,6 +45,8 @@ export function OrderDialog({ open, onOpenChange }: OrderDialogProps) {
     setCapacity('');
     setCaptchaInput('');
     setSubmitting(false);
+    setTouched(false);
+    setCaptchaError(null);
   };
 
   const handleOpenChange = (next: boolean) => {
@@ -46,13 +54,19 @@ export function OrderDialog({ open, onOpenChange }: OrderDialogProps) {
     onOpenChange(next);
   };
 
+  const moduleError = touched && !server ? 'Choose a system module to continue.' : null;
+  const canSubmit = Boolean(server) && captchaInput.trim().length > 0 && !submitting;
+
   const handleSubmit = async () => {
+    setTouched(true);
+    if (!server) return;
     if (!captchaMatches(captchaText, captchaInput)) {
-      toast({ title: 'Invalid Verification Code', variant: 'destructive' });
+      setCaptchaError('That code does not match. A new code has been generated.');
       setCaptchaText(generateCaptcha());
       setCaptchaInput('');
       return;
     }
+    setCaptchaError(null);
     setSubmitting(true);
     // Placeholder for a real request; keeps the existing UX timing.
     await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -78,8 +92,8 @@ export function OrderDialog({ open, onOpenChange }: OrderDialogProps) {
             <div className="space-y-6">
               <div className="space-y-3">
                 <Label className="ml-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">System Module</Label>
-                <Select value={server} onValueChange={setServer}>
-                  <SelectTrigger className="h-14 rounded-2xl border-slate-700 bg-slate-800 px-6 font-bold text-white focus:ring-primary">
+                <Select value={server} onValueChange={(v) => { setServer(v); setTouched(true); }}>
+                  <SelectTrigger aria-invalid={Boolean(moduleError)} className="h-14 rounded-2xl border-slate-700 bg-slate-800 px-6 font-bold text-white focus:ring-primary">
                     <SelectValue placeholder="Select Module" />
                   </SelectTrigger>
                   <SelectContent className="rounded-2xl border-slate-700 bg-slate-800 p-2 text-white shadow-2xl">
@@ -88,6 +102,7 @@ export function OrderDialog({ open, onOpenChange }: OrderDialogProps) {
                     ))}
                   </SelectContent>
                 </Select>
+                {moduleError && <p role="alert" className="ml-2 text-xs font-semibold text-red-400">{moduleError}</p>}
               </div>
 
               {server === 'FusionPBX' && (
@@ -129,18 +144,22 @@ export function OrderDialog({ open, onOpenChange }: OrderDialogProps) {
                 </div>
                 <Input
                   placeholder="Enter code"
+                  aria-label="Enter the verification code"
+                  aria-invalid={Boolean(captchaError)}
                   value={captchaInput}
-                  onChange={(e) => setCaptchaInput(e.target.value)}
+                  onChange={(e) => { setCaptchaInput(e.target.value); setCaptchaError(null); }}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && canSubmit) handleSubmit(); }}
                   className="h-14 rounded-2xl border-slate-700 bg-slate-800 text-center text-xl font-black tracking-[0.2em] text-white focus:ring-primary"
                   autoComplete="off"
                 />
+                {captchaError && <p role="alert" className="ml-2 text-xs font-semibold text-red-400">{captchaError}</p>}
               </div>
             </div>
 
             <DialogFooter className="mt-10">
               <Button
                 onClick={handleSubmit}
-                disabled={submitting || !server || !captchaInput}
+                disabled={!canSubmit}
                 className="h-16 w-full rounded-[1.5rem] bg-primary text-xs font-black uppercase tracking-widest text-primary-foreground shadow-2xl shadow-primary/20"
               >
                 {submitting ? <Loader2 className="mr-2 h-6 w-6 animate-spin" /> : <Zap className="mr-2 h-5 w-5" />}

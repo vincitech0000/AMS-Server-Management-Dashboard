@@ -16,6 +16,8 @@ interface RateDeskDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+const QUICK_MINUTES = [500, 1000, 5000, 10000];
+
 export function RateDeskDialog({ open, onOpenChange }: RateDeskDialogProps) {
   const [routeName, setRouteName] = useState(voipRoutes[0].name);
   const [minutes, setMinutes] = useState('1000');
@@ -54,10 +56,28 @@ export function RateDeskDialog({ open, onOpenChange }: RateDeskDialogProps) {
               id="rate-minutes"
               type="number"
               min={0}
+              inputMode="numeric"
               value={minutes}
               onChange={(e) => setMinutes(e.target.value)}
               className="mt-3 h-14 rounded-2xl border-slate-700 bg-slate-900 text-center text-xl font-black text-white focus:ring-primary"
             />
+            <div className="mt-3 flex flex-wrap justify-center gap-2" role="group" aria-label="Quick minute presets">
+              {QUICK_MINUTES.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={minutes === String(m)}
+                  onClick={() => setMinutes(String(m))}
+                  className={`rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-widest transition-colors ${
+                    minutes === String(m)
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-slate-700 text-slate-400 hover:border-primary/50 hover:text-white'
+                  }`}
+                >
+                  {m.toLocaleString()}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 

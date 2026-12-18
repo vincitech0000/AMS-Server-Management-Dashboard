@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Service, ServiceIconName } from '@/config/services';
+import { serverTypes } from '@/config/rates';
 import placeholderImages from '@/app/lib/placeholder-images.json';
 
 type IconType = ComponentType<SVGProps<SVGSVGElement>>;
@@ -23,7 +24,12 @@ const ICONS: Record<ServiceIconName, IconType> = {
   trending: TrendingUp,
 };
 
-export function ServiceCard({ service }: { service: Service }) {
+interface ServiceCardProps {
+  service: Service;
+  onRequest: (service: Service) => void;
+}
+
+export function ServiceCard({ service, onRequest }: ServiceCardProps) {
   const Icon = ICONS[service.icon] ?? ShoppingCart;
   const logo = service.logoKey ? placeholderImages[service.logoKey] : undefined;
   const isInternal = Boolean(service.href);
@@ -83,8 +89,14 @@ export function ServiceCard({ service }: { service: Service }) {
             ))}
           </div>
         ) : (
-          <Button variant="ghost" size="sm" disabled className="w-full text-[9px] font-black uppercase tracking-widest opacity-20">
-            Enterprise Only
+          <Button
+            variant="outline"
+            onClick={() => onRequest(service)}
+            aria-label={`Request ${service.name}`}
+            className="h-12 w-full rounded-2xl border-primary/40 bg-transparent text-[10px] font-black uppercase tracking-widest text-white hover:bg-primary"
+          >
+            {(serverTypes as readonly string[]).includes(service.name) ? 'Request Access' : 'Contact Sales'}
+            <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
           </Button>
         )}
       </CardFooter>
